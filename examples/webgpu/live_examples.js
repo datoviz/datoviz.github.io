@@ -296,6 +296,26 @@ export const LIVE_EXAMPLES = [
     ],
   },
   {
+    id: "showcases_point_cloud",
+    label: "Point Cloud",
+    scenarioId: "showcases_point_cloud",
+    effectLimitations: [
+      {
+        effect: "edl",
+        status: "unavailable",
+        warning: "The desktop example enables eye-dome lighting; the WebGPU route uses direct point rendering.",
+      },
+    ],
+    dataBundles: [
+      {
+        id: "point_cloud",
+        url: "../../webgpu-data/examples/point_cloud/sha256-ad5b997813ca275a/manifest.json",
+        virtualRoot: "data/examples/point_cloud",
+        required: true,
+      },
+    ],
+  },
+  {
     id: "showcases_galaxy",
     label: "Density-Wave Galaxy",
     scenarioId: "showcases_galaxy",
@@ -370,9 +390,9 @@ export const LIVE_EXAMPLES = [
     scenarioId: "showcases_protein",
     effectLimitations: [
       {
-        effect: "ssao",
+        effect: "ao",
         status: "unavailable",
-        warning: "The desktop example enables SSAO; the WebGPU route currently omits this post-processing effect, so molecular creases and contacts have less ambient-occlusion shading.",
+        warning: "The desktop example enables ambient occlusion; the WebGPU route currently omits this post-processing effect, so molecular creases and contacts have less ambient-occlusion shading.",
       },
     ],
   },
@@ -385,6 +405,11 @@ export const LIVE_EXAMPLES = [
     id: "features_panel_linked",
     label: "Linked Panels",
     scenarioId: "features_panel_linked",
+  },
+  {
+    id: "features_panel_mixed_2d_3d",
+    label: "Mixed 2D and 3D Panels",
+    scenarioId: "features_panel_mixed_2d_3d",
   },
   {
     id: "features_text_block",
@@ -410,6 +435,11 @@ export const LIVE_EXAMPLES = [
     id: "features_bars_bands",
     label: "Bars And Bands",
     scenarioId: "features_bars_bands",
+  },
+  {
+    id: "features_histogram",
+    label: "Histogram",
+    scenarioId: "features_histogram",
   },
   {
     id: "features_controller_fly",

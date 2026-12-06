@@ -72,6 +72,14 @@
     margin-bottom: 0;
 }
 
+.md-typeset .dvz-audience-card__label {
+    color: var(--dvz-cyan);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
 .md-typeset .dvz-section-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -107,22 +115,173 @@
     line-height: 1.5;
 }
 
-.md-typeset .dvz-context-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 0.8rem 0 1.3rem;
+.md-typeset .dvz-object-diagram {
+    margin: 1rem 0 1.7rem;
+    padding: 0.7rem;
+    border: 1px solid rgba(76, 201, 240, 0.4);
+    border-radius: 8px;
+    background: rgba(76, 201, 240, 0.04);
 }
 
-.md-typeset .dvz-context-strip span {
-    padding: 0.25rem 0.5rem;
-    border: 1px solid rgba(76, 201, 240, 0.22);
-    border-radius: 999px;
-    color: var(--md-default-fg-color--light);
-    background: rgba(76, 201, 240, 0.05);
-    font-size: 0.68rem;
+.md-typeset .dvz-object-diagram__figure,
+.md-typeset .dvz-object-diagram__panel,
+.md-typeset .dvz-object-diagram__visual,
+.md-typeset .dvz-object-diagram__data {
+    margin-top: 0.55rem;
+    padding: 0.65rem;
+    border: 1px solid rgba(76, 201, 240, 0.24);
+    border-radius: 6px;
+    background: #10161f;
+}
+
+.md-typeset .dvz-object-diagram__panels {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(8rem, 0.8fr);
+    gap: 0.6rem;
+}
+
+.md-typeset .dvz-object-diagram__label {
+    color: #f0f6fc;
+    font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
+}
+
+.md-typeset .dvz-object-diagram__controller {
+    display: inline-block;
+    margin-top: 0.55rem;
+    padding: 0.24rem 0.45rem;
+    border: 1px solid rgba(128, 255, 219, 0.32);
+    border-radius: 999px;
+    color: var(--dvz-mint);
+    font-size: 0.64rem;
+}
+
+.md-typeset .dvz-object-diagram__data,
+.md-typeset .dvz-object-diagram__panel--secondary span:last-child {
+    color: var(--md-default-fg-color--light);
+    font-size: 0.68rem;
+}
+
+.md-typeset .dvz-object-diagram__panel--secondary span {
+    display: block;
+}
+
+.md-typeset .dvz-entry-map {
+    display: grid;
+    gap: 0.7rem;
+    margin: 1rem 0 1.8rem;
+}
+
+.md-typeset .dvz-entry-map__branches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+}
+
+.md-typeset .dvz-entry-map__item {
+    padding: 0.8rem 0.9rem;
+    border: 1px solid rgba(76, 201, 240, 0.2);
+    border-radius: 6px;
+    background: #10161f;
+}
+
+.md-typeset .dvz-entry-map__item strong,
+.md-typeset .dvz-entry-map__item > span:last-child {
+    display: block;
+}
+
+.md-typeset .dvz-entry-map__item strong {
+    margin: 0.35rem 0 0.15rem;
+    color: #f0f6fc;
+}
+
+.md-typeset .dvz-entry-map__item > span:last-child {
+    color: var(--md-default-fg-color--light);
+    font-size: 0.72rem;
+}
+
+.md-typeset .dvz-entry-map__item--primary {
+    border-color: rgba(76, 201, 240, 0.62);
+    background: rgba(76, 201, 240, 0.08);
+}
+
+.md-typeset .dvz-entry-map__item--experimental {
+    border-color: rgba(255, 183, 3, 0.42);
+}
+
+.md-typeset .dvz-entry-map__item--advanced {
+    border-color: rgba(76, 201, 240, 0.3);
+}
+
+.md-typeset .dvz-entry-map__item--external {
+    border-color: rgba(128, 255, 219, 0.3);
+}
+
+.md-typeset .dvz-status-label {
+    display: inline-block;
+    padding: 0.18rem 0.4rem;
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.md-typeset .dvz-status-label--supported {
+    color: var(--dvz-cyan);
+    background: rgba(76, 201, 240, 0.1);
+}
+
+.md-typeset .dvz-status-label--experimental {
+    color: var(--dvz-amber);
+    background: rgba(255, 183, 3, 0.1);
+}
+
+.md-typeset .dvz-status-label--advanced {
+    color: #8bdcf5;
+    background: rgba(76, 201, 240, 0.07);
+}
+
+.md-typeset .dvz-status-label--external {
+    color: var(--dvz-mint);
+    background: rgba(128, 255, 219, 0.08);
+}
+
+.md-typeset .dvz-audience-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin: 1rem 0 1.3rem;
+}
+
+.md-typeset .dvz-audience-card {
+    display: block;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(76, 201, 240, 0.18);
+    border-radius: 6px;
+    background: #10161f;
+    color: var(--md-default-fg-color);
+}
+
+.md-typeset .dvz-audience-card:hover,
+.md-typeset .dvz-audience-card:focus-visible {
+    border-color: rgba(76, 201, 240, 0.62);
+    text-decoration: none;
+}
+
+.md-typeset .dvz-audience-card strong,
+.md-typeset .dvz-audience-card > span:last-child {
+    display: block;
+}
+
+.md-typeset .dvz-audience-card strong {
+    margin: 0.2rem 0;
+    color: #f0f6fc;
+}
+
+.md-typeset .dvz-audience-card > span:last-child {
+    color: var(--md-default-fg-color--light);
+    font-size: 0.76rem;
 }
 
 .md-typeset .dvz-sequence {
@@ -269,6 +428,19 @@
     display: block;
 }
 
+.md-typeset .dvz-layer-diagram__branches {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem;
+}
+
+.md-typeset .dvz-layer-diagram__branches span {
+    padding: 0.12rem 0.25rem;
+    border-radius: 3px;
+    background: rgba(76, 201, 240, 0.08);
+}
+
 .md-typeset .dvz-layer-diagram__step strong {
     color: var(--md-default-fg-color);
     font-size: 0.7rem;
@@ -290,6 +462,70 @@
     text-transform: uppercase;
 }
 
+/* Community project cards. */
+
+.md-typeset .dvz-project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 23rem));
+    gap: 1rem;
+    margin: 1rem 0 1.8rem;
+}
+
+.md-typeset .dvz-project-card {
+    overflow: hidden;
+    border: 1px solid rgba(76, 201, 240, 0.2);
+    border-radius: 6px;
+    background: #10161f;
+}
+
+.md-typeset .dvz-project-card:hover {
+    border-color: rgba(76, 201, 240, 0.52);
+}
+
+.md-typeset .dvz-project-card__media {
+    display: block;
+    border-bottom: 1px solid rgba(76, 201, 240, 0.16);
+}
+
+.md-typeset .dvz-project-card__media img {
+    display: block;
+    width: 100%;
+    margin: 0;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+
+.md-typeset .dvz-project-card__body {
+    padding: 0.85rem 0.9rem 0.95rem;
+}
+
+.md-typeset .dvz-project-card h2 {
+    margin: 0.6rem 0 0.35rem;
+    font-size: 1rem;
+}
+
+.md-typeset .dvz-project-card p {
+    margin: 0.45rem 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.md-typeset .dvz-project-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.md-typeset .dvz-project-card__meta {
+    color: var(--md-default-fg-color--light);
+    font-size: 0.7rem !important;
+}
+
+.md-typeset .dvz-project-card__link {
+    margin-top: 0.7rem;
+    font-weight: 700;
+}
+
 @media screen and (max-width: 700px) {
     .md-typeset .dvz-blog-navigation {
         grid-template-columns: 1fr 1fr;
@@ -305,6 +541,12 @@
     }
 
     .md-typeset .dvz-section-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .md-typeset .dvz-object-diagram__panels,
+    .md-typeset .dvz-entry-map__branches,
+    .md-typeset .dvz-audience-grid {
         grid-template-columns: 1fr;
     }
 
@@ -329,4 +571,146 @@
         left: 50%;
         transform: translateX(-50%) rotate(90deg);
     }
+
+    .md-typeset .dvz-project-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Course figures use numbered captions. Mermaid keeps its own shadow-root layout;
+   authored SVG panels inherit the theme and wrap independently on narrow screens. */
+
+.md-typeset .dvz-course-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    box-sizing: border-box;
+    width: auto;
+    max-width: 100%;
+    margin: 1.2rem 0 1.6rem;
+    padding: 1rem 1.1rem 0.8rem;
+    border: 1px solid var(--md-default-fg-color--lightest);
+    border-radius: 6px;
+    background: var(--md-code-bg-color);
+}
+
+.md-typeset .dvz-course-figure > .mermaid {
+    display: flex;
+    justify-content: center;
+    justify-content: safe center;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    overflow-x: auto;
+}
+
+.md-typeset .dvz-course-figure > figcaption {
+    max-width: 40rem;
+    margin: 0.8rem auto 0;
+    color: var(--md-default-fg-color--light);
+    font-size: 0.72rem;
+    font-style: normal;
+    line-height: 1.5;
+    text-align: center;
+}
+
+@media screen and (max-width: 700px) {
+    .md-typeset .dvz-course-figure {
+        padding: 0.75rem 0.6rem 0.6rem;
+    }
+}
+
+/* Include authored SVG panels inline so their labels follow the active theme. */
+.md-typeset .dvz-figure-panels {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.8rem;
+    min-width: 0;
+}
+
+.md-typeset .dvz-figure-panels > .dvz-schematic {
+    display: block;
+    flex: 1 1 15rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 20rem;
+    height: auto;
+}
+
+.md-typeset .dvz-course-equation {
+    margin: 0.9rem 0;
+    padding: 0.65rem 0.8rem;
+    border-left: 3px solid var(--md-accent-fg-color);
+    background: var(--md-code-bg-color);
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+[data-md-color-scheme="slate"] .dvz-schematic {
+    --dvz-blue: #58a6ef;
+    --dvz-orange: #edac61;
+    --dvz-green: #62bc9b;
+    --dvz-red: #e7818b;
+    --dvz-purple: #b29ae8;
+}
+
+.md-typeset .dvz-figure-panels--pairs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+}
+
+@media screen and (max-width: 600px) {
+    .md-typeset .dvz-figure-panels--pairs {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.md-typeset .dvz-course-equation > .dvz-course-math {
+    display: block;
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    margin: 0 auto;
+}
+
+/* Dense flowcharts keep their label size and scroll within the figure on small screens. */
+.md-typeset .dvz-course-diagram-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.md-typeset .dvz-course-diagram-scroll > .mermaid {
+    min-width: 32rem;
+    display: flex;
+    justify-content: center;
+}
+
+.md-typeset .dvz-course-diagram-hint {
+    display: none;
+    margin: 0.5rem 0 0;
+    color: var(--md-default-fg-color--light);
+    font-size: 0.7rem;
+}
+
+@media screen and (max-width: 700px) {
+    .md-typeset .dvz-course-diagram-hint {
+        display: block;
+    }
+}
+
+/* Keep explanatory diagrams at their authored text size; scroll only when needed. */
+.md-typeset .dvz-diagram-native > .mermaid {
+    width: max-content;
+    min-width: 100%;
+    max-width: none;
+    overflow: visible;
 }

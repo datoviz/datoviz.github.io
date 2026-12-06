@@ -1,18 +1,25 @@
 {
   "artifacts": {
     "datoviz_wasm_scene.data": {
-      "bytes": 6514314,
-      "sha256": "49102166520a3ff9a1ac3a1899378890386049b44e549182ea5ac98295ed0116"
+      "bytes": 6514266,
+      "sha256": "b04c9f909c4209cca314117888857aa6a5526c2307e37b6210a76171815d8d43"
     },
     "datoviz_wasm_scene.mjs": {
-      "bytes": 78170,
-      "sha256": "ce3a86bd3a2a92087468d296fd75e9a8adb40cc0ab9bc033d9f2e0546b269e42"
+      "bytes": 79259,
+      "sha256": "3eedfde028a0ce701c3f5e6f5a1f6d5cfb76aca97ba354c6eabf2d8784fe48fb"
     },
     "datoviz_wasm_scene.wasm": {
-      "bytes": 2869831,
-      "sha256": "8220a80559216ac85ad3a2d59b784cae10aafe89b5fd1b4d92b29a4ee7bd0ad4"
+      "bytes": 5842778,
+      "sha256": "c184b88c753ab2feab68722c85fd822c475db6841e6dd50e3843b813bd24c9c7"
     }
   },
+  "provenance": {
+    "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.17 (bb11bae9af3a6551132655a0908f86889d2d423b)",
+    "input_hash": "0e4d0db5df8574e629cf84739e2d4bc8b52f80a8a83b32faf7406dad1f1b03d2",
+    "resolved_input_count": 1936,
+    "source_commit": "8508abfe464e808cda7409b7ec27e82cb82eac8e",
+    "working_tree_inputs": "content-hashed; source_commit alone is not freshness proof"
+  },
   "schema": "datoviz.wasm-assets.v1",
-  "version": "sha256-e724c1bbb5a79d6f99e5dae24bae9f5d95d9ecb7e708748a7fef2e2d4bf3b4b7"
+  "version": "sha256-780b2a8b7dc18f27497b7880b65e63d79c1c9ae018c1389847a9dbfe2a11a0a9"
 }

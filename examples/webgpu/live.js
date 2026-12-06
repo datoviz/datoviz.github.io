@@ -1,6 +1,7 @@
 import { WasmSceneSession } from "../../web/wasm/session.js";
 import { liveExampleById } from "./live_examples.js";
 import { NetworkLoadingOverlay } from "./loading.js";
+import { LIVE_PRESENTATION_PROFILES, PRESENTATION_VERSION } from "./live_profiles.js";
 
 const canvas = document.querySelector("#viewport");
 const statusEl = document.querySelector("#status");
@@ -19,8 +20,7 @@ function fitCanvasToStage() {
   if (stage === null) return;
   const rect = stage.getBoundingClientRect();
   const scale = Math.min(rect.width / DESIGN_WIDTH, rect.height / DESIGN_HEIGHT);
-  canvas.style.width = `${Math.max(1, Math.floor(DESIGN_WIDTH * scale))}px`;
-  canvas.style.height = `${Math.max(1, Math.floor(DESIGN_HEIGHT * scale))}px`;
+  canvas.style.setProperty("--dvz-stage-scale", Math.max(Number.EPSILON, scale));
 }
 
 fitCanvasToStage();
@@ -67,6 +67,8 @@ async function loadLiveExample(id) {
     scenarioId: example.scenarioId,
     animate: example.animate === true,
     dataBundles: example.dataBundles ?? [],
+    presentationProfile: LIVE_PRESENTATION_PROFILES[example.id] ?? null,
+    presentationVersion: PRESENTATION_VERSION,
   };
   document.title = `${example.label} - Datoviz WebGPU`;
   showEffectLimitations(example.effectLimitations ?? []);

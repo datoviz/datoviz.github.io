@@ -2,6 +2,26 @@
 
 This note records the current browser WebGPU proof-of-concept compatibility surface.
 
+RC3 ships the existing polygon paint rendering with rendered paint queries explicitly unsupported panel-wide while drawable paint is present; hidden/empty paint, disabled draw spans, and provably zero effective material alpha are exceptions. Composed GPU paint picking and WebGPU device ownership/loss replacement are [RC4 work](https://github.com/datoviz/datoviz/blob/main/spec/scene/slices/RC4_PAINT_QUERY_DEVICE_LIFECYCLE.md). Current `recoverRuntime()` recreates the runtime on the same device and does not replace a lost `GPUDevice`.
+
+The bounded 2026-11-17 investigation isolates the previous instance-loss signature to default Chrome canvas presentation in this Linux environment: plain offscreen WebGPU/DRP2 readback passes, while default canvas presentation cannot allocate its swapchain backing image. An explicit Vulkan browser profile passes polygon and choropleth rendering in headless and headed/Xvfb modes on Chrome 156.0.8078.79 with non-fallback NVIDIA Blackwell WebGPU. This is configured-provider development evidence, not physical interaction or universal browser support. The deeper device-replacement work remains RC4 scope.
+
+## RC3 Browser Reproduction, 2026-11-17
+
+Run the following from the repository root after building WASM and staging required data. `--gpu-backend=vulkan` selects ANGLE/Vulkan explicitly; defaults stay unchanged. `--require-render` makes the known instance-loss signature fail the acceptance run instead of becoming an exploratory skip.
+
+```sh
+just webgpu-browser-smoke --route=composites_polygon --gpu-backend=vulkan --require-render
+just webgpu-browser-smoke --route=showcases_choropleth --gpu-backend=vulkan --require-render
+xvfb-run -a node tools/webgpu_browser_smoke.mjs --headed --route=composites_polygon --gpu-backend=vulkan --require-render
+xvfb-run -a node tools/webgpu_browser_smoke.mjs --headed --route=showcases_choropleth --gpu-backend=vulkan --require-render
+node tools/webgpu_browser_diagnose.mjs --gpu-backend=vulkan
+```
+
+The diagnostic compares plain clear/readback, queue completion, offscreen DRP2 replay, plain canvas presentation, DRP2 canvas replay, and both live routes. It records exact browser arguments/version, GPU information, adapter/device loss and error events, stderr, screenshots, and polygon palette/hole pixels under ignored `build/rc3-browser-diagnosis/`. The smoke harness also captures Chrome/GPU metadata and initializes the browser GPU process before requesting a page adapter. The successful choropleth load summary uses stdout so WASM does not present informational output as `console.error`; actual errors remain on stderr.
+
+These focused passes supersede the earlier skips only for the tested profile and routes. They do not establish device-loss recovery, physical interaction, other browsers, or full WebGPU parity. Any later provider-only exclusion must still identify the exact failing environment and unproven behavior; native/Python and exact-artifact requirements remain unchanged.
+
 The WebGPU runner is a strict subset check, not a full DRP2 backend. It tracks the active DRP2
 command surface and validates the currently portable fixture slice: `37` positive DRP2 fixtures,
 `2` WebGPU-only attachment streams, and `82` expected-failure semantic negative fixtures.
@@ -15,7 +35,7 @@ versions. Runner command expansion should remain evidence-driven and scoped to t
 ## RC Promotion Target
 
 Current fixture proof counts remain the dashboard truth for the low-level runner. The live gallery
-now has 83 promoted routes backed by canonical C examples or portable C scenarios:
+now has 90 promoted routes backed by canonical C examples or portable C scenarios:
 `features_basic_scene`, `features_timer_animation`, `features_builtin_shapes_2d`,
 `features_builtin_shapes_3d`, `features_isolines`,
 `features_animation_tracks`, `features_compute_buffer_animation`, `features_obj_loading`,
@@ -24,7 +44,7 @@ now has 83 promoted routes backed by canonical C examples or portable C scenario
 `features_legend_categorical`, `features_annotation_readout`, `showcases_linked_probe_colorbar`,
 `showcases_scientific_plotting`, `visuals_vector`, `showcases_wind_field`,
 `showcases_gpu_particle_smoke`, `features_panel_single`, `features_panel_grid`, `features_panzoom`,
-`features_axes_2d`, `features_axis_labels`, `features_panel_multi`, `features_panel_linked`,
+`features_axes_2d`, `features_axis_labels`, `features_panel_multi`, `features_panel_linked`, `features_panel_mixed_2d_3d`,
 `features_text_block`, `features_overlay_card`, `features_guide_lines`, `features_guide_spans`,
 `features_bars_bands`, `features_controller_fly`, `features_controller_turntable`,
 `features_sampled_field_update`, `features_colormap_scale`,
@@ -152,6 +172,8 @@ third-party and all-rights-reserved (Inertial Labs), so no redistributable publi
 possible. The example is delisted to `webgpu-deferred`, its public route removed from
 `live_examples.js`, and only the localhost-only dev route is retained.
 
+Superseded on 2026-08-30: redistribution permission was received, with the permission details still pending. The deterministic 500,000-point bundle is committed in `data`, subject to the existing 20 MB ceiling, and the route is restored to `webgpu-live`. Native rendering continues to prefer the six-million-point local cache and retains EDL; the browser route uses direct point rendering without EDL.
+
 Recorded local browser shader-payload proof on 2026-06-18: `node --check
 tools/webgpu_browser_smoke.mjs`, `node --check tools/wasm_scene_smoke.mjs`, and `just
 wasm-scene-smoke` passed after resolving WGSL includes during scene shader emission and adding a
@@ -183,6 +205,8 @@ passed with `features_panel_multi`, `features_panel_linked`, `features_text_bloc
 and covered by targeted stream-shape checks; `just webgpu-browser-smoke` exited successfully in
 this shell with the known headless external WebGPU instance-loss skip at `QueueSubmit` for the
 promoted routes; native PNG smokes passed for the examples.
+
+Recorded local mixed-panel promotion proof on 2026-08-29: the canonical `features_panel_mixed_2d_3d` scenario is registered in the 91-scenario WASM table; native PNG capture and `just wasm-scene-smoke` passed, including three-panel WGSL packet shape plus separate arcball and panzoom uniform-update assertions. The filtered browser route reached `QueueSubmit` and then hit the known external headless WebGPU instance-loss diagnostic, so that browser run is a skip rather than visual proof.
 
 Recorded local image/color-scale promotion proof on 2026-06-10: `just wasm-scene-smoke` passed
 with `features_sampled_field_update`, `features_colormap_scale`, and `features_panel_background`

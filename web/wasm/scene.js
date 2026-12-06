@@ -1,4 +1,5 @@
 import {
+  canvasMetrics,
   Drp2WebGpuRuntime,
   initWebGPU,
   resizeWebGpuCanvas,
@@ -25,6 +26,8 @@ const DVZ_POINTER_BUTTON_RIGHT = 3;
 const DVZ_MATERIAL_MODEL_UNLIT = 0;
 const DVZ_MATERIAL_MODEL_PHONG = 1;
 const DVZ_MATERIAL_MODEL_STANDARD = 2;
+const DVZ_LIGHT_AMBIENT = 0;
+const DVZ_LIGHT_DIRECTIONAL = 1;
 const DVZ_SEGMENT_CAP_NONE = 0;
 const DVZ_SEGMENT_CAP_ROUND = 1;
 const DVZ_SEGMENT_CAP_TRIANGLE_IN = 2;
@@ -79,11 +82,22 @@ function positiveInteger(value, fallback) {
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
 }
 
+function wheelDirectionY(event, canvas) {
+  // Browser deltas have pixel, line, or page units; controllers consume wheel steps.
+  // Calibrate one step to 100 CSS pixels or 3 lines. These are input policy,
+  // not hardware notch detection: preserve fractional trackpad motion unchanged.
+  const mode = event.deltaMode;
+  const delta = event.deltaY;
+  if (mode === 1) return -delta / 3;
+  if (mode === 2) return -delta * canvas.getBoundingClientRect().height / 100;
+  return -delta / 100;
+}
+
 function canvasLogicalSize(canvas) {
-  const rect = canvas.getBoundingClientRect();
+  const metrics = canvasMetrics(canvas);
   return {
-    width: positiveInteger(canvas.clientWidth, positiveInteger(rect.width, canvas.width)),
-    height: positiveInteger(canvas.clientHeight, positiveInteger(rect.height, canvas.height)),
+    width: positiveInteger(metrics.cssWidth, canvas.width),
+    height: positiveInteger(metrics.cssHeight, canvas.height),
   };
 }
 
@@ -127,6 +141,20 @@ function materialModelCode(model) {
       return DVZ_MATERIAL_MODEL_STANDARD;
     default:
       throw new Error(`unsupported material model ${model}`);
+  }
+}
+
+function lightTypeCode(type) {
+  switch (type) {
+    case "ambient":
+    case DVZ_LIGHT_AMBIENT:
+      return DVZ_LIGHT_AMBIENT;
+    case "directional":
+    case undefined:
+    case DVZ_LIGHT_DIRECTIONAL:
+      return DVZ_LIGHT_DIRECTIONAL;
+    default:
+      throw new Error(`unsupported light type ${type}`);
   }
 }
 
@@ -397,6 +425,12 @@ export class DatovizWasmScene {
         typeof Module._dvz_wasm_api_scenario_wheel === "function",
       "WASM module is stale or missing scenario exports; rebuild and redeploy the WebGPU assets",
     );
+    if (options.presentationVersion) {
+      const versionPtr = Module._dvz_wasm_api_scenario_profile_version?.();
+      const version = versionPtr ? Module.UTF8ToString(versionPtr) : null;
+      requireOk(version === options.presentationVersion,
+        "WASM presentation profiles are stale; rebuild and redeploy the matching runtime and browser assets");
+    }
 
     const gpu = options.gpu ?? await initWebGPU(canvas);
     resizeWebGpuCanvas(canvas, gpu.device, gpu.context, gpu.format);
@@ -447,6 +481,7 @@ export class DatovizWasmScene {
       id: scenarioId,
       index,
       fps: Module._dvz_wasm_api_scenario_fps?.(index) ?? 60,
+      presentationProfile: options.presentationProfile ?? null,
     };
     wrapper.resize();
     return wrapper;
@@ -485,6 +520,47 @@ export class DatovizWasmScene {
     this._requireAlive();
     const panel = this.Module._dvz_wasm_api_panel_full(this.figure);
     return this._requireHandle(panel, "dvz_wasm_api_panel_full failed");
+  }
+
+  light(options = {}) {
+    this._requireAlive();
+    const color = options.color ?? [1, 1, 1];
+    const direction = options.direction ?? [-0.45, 0.35, 0.82];
+    const light = this.Module._dvz_wasm_api_light(
+      this.scene,
+      lightTypeCode(options.type),
+      color[0] ?? 1,
+      color[1] ?? 1,
+      color[2] ?? 1,
+      options.intensity ?? (options.type === "ambient" ? 0.15 : 1),
+      direction[0] ?? -0.45,
+      direction[1] ?? 0.35,
+      direction[2] ?? 0.82,
+    );
+    return this._requireHandle(light, "dvz_wasm_api_light failed");
+  }
+
+  setPanelLights(panel, lights) {
+    this._requireAlive();
+    requireOk(Array.isArray(lights) && lights.length > 0, "panel lights must be a nonempty array");
+    const handles = new Uint32Array(lights);
+    const ptr = allocArray(this.Module, handles);
+    try {
+      this._requireStatus(
+        this.Module._dvz_wasm_api_panel_set_lights(panel, ptr, handles.length),
+        "dvz_wasm_api_panel_set_lights failed",
+      );
+    } finally {
+      this.Module._free(ptr);
+    }
+  }
+
+  resetPanelLights(panel) {
+    this._requireAlive();
+    this._requireStatus(
+      this.Module._dvz_wasm_api_panel_reset_lights(panel),
+      "dvz_wasm_api_panel_reset_lights failed",
+    );
   }
 
   visual(type, flags = 0) {
@@ -581,15 +657,17 @@ export class DatovizWasmScene {
 
   resize() {
     this._requireAlive();
-    const resized = resizeWebGpuCanvas(this.canvas, this.gpu.device, this.gpu.context, this.gpu.format);
     const logical = this.logicalSize ?? canvasLogicalSize(this.canvas);
-    const scale = Math.max(1, window.devicePixelRatio || 1);
+    const metrics = canvasMetrics(this.canvas, logical);
+    const resized = resizeWebGpuCanvas(
+      this.canvas, this.gpu.device, this.gpu.context, this.gpu.format, metrics);
     const next = {
-      logicalWidth: logical.width,
-      logicalHeight: logical.height,
-      framebufferWidth: this.canvas.width,
-      framebufferHeight: this.canvas.height,
-      scale,
+      logicalWidth: metrics.logicalWidth,
+      logicalHeight: metrics.logicalHeight,
+      framebufferWidth: metrics.framebufferWidth,
+      framebufferHeight: metrics.framebufferHeight,
+      scaleX: metrics.scaleX,
+      scaleY: metrics.scaleY,
     };
     if (
       !resized &&
@@ -598,7 +676,8 @@ export class DatovizWasmScene {
       this._lastResize.logicalHeight === next.logicalHeight &&
       this._lastResize.framebufferWidth === next.framebufferWidth &&
       this._lastResize.framebufferHeight === next.framebufferHeight &&
-      this._lastResize.scale === next.scale
+      this._lastResize.scaleX === next.scaleX &&
+      this._lastResize.scaleY === next.scaleY
     ) {
       return false;
     }
@@ -611,7 +690,8 @@ export class DatovizWasmScene {
         next.logicalHeight,
         next.framebufferWidth,
         next.framebufferHeight,
-        scale,
+        next.scaleX,
+        next.scaleY,
       ),
       "dvz_wasm_api_resize failed",
     );
@@ -664,7 +744,7 @@ export class DatovizWasmScene {
         point.x,
         point.y,
         0,
-        -event.deltaY / 100,
+        wheelDirectionY(event, this.canvas),
         this._modifierMask(event),
         point.scale,
         performance.now(),
@@ -683,7 +763,7 @@ export class DatovizWasmScene {
         point.x,
         point.y,
         0,
-        -event.deltaY / 100,
+        wheelDirectionY(event, this.canvas),
         this._modifierMask(event),
         point.scale,
         performance.now(),
@@ -833,21 +913,26 @@ export class DatovizWasmScene {
     const observed = this.canvas.parentElement ?? this.canvas;
     let lastWidth = this.canvas.clientWidth;
     let lastHeight = this.canvas.clientHeight;
-    let lastScale = Math.max(1, window.devicePixelRatio || 1);
-    const observer = new ResizeObserver(() => {
+    let lastPixelRatio = canvasMetrics(this.canvas).pixelRatio;
+    const checkForResize = () => {
       const width = this.canvas.clientWidth;
       const height = this.canvas.clientHeight;
-      const scale = Math.max(1, window.devicePixelRatio || 1);
-      if (width === lastWidth && height === lastHeight && scale === lastScale) {
+      const pixelRatio = canvasMetrics(this.canvas).pixelRatio;
+      if (width === lastWidth && height === lastHeight && pixelRatio === lastPixelRatio) {
         return;
       }
       lastWidth = width;
       lastHeight = height;
-      lastScale = scale;
+      lastPixelRatio = pixelRatio;
       onChange();
-    });
+    };
+    const observer = new ResizeObserver(checkForResize);
     observer.observe(observed);
-    const detach = () => observer.disconnect();
+    window.addEventListener("resize", checkForResize);
+    const detach = () => {
+      observer.disconnect();
+      window.removeEventListener("resize", checkForResize);
+    };
     this._cleanup.push(detach);
     return detach;
   }
@@ -866,12 +951,13 @@ export class DatovizWasmScene {
       };
     }
     const logical = this.logicalSize ?? canvasLogicalSize(this.canvas);
+    const metrics = canvasMetrics(this.canvas, logical);
     const logicalScaleX = rect.width > 0 ? logical.width / rect.width : 1;
     const logicalScaleY = rect.height > 0 ? logical.height / rect.height : 1;
     return {
       x: x * logicalScaleX,
       y: y * logicalScaleY,
-      scale: Math.max(1, window.devicePixelRatio || 1),
+      scale: 0.5 * (metrics.scaleX + metrics.scaleY),
     };
   }
 
@@ -1362,7 +1448,6 @@ export class DatovizWasmVisualHandle {
   setMaterial(options = {}) {
     const model = materialModelCode(options.model);
     const base = options.baseColorFactor ?? [1, 1, 1, 1];
-    const light = options.lightDirection ?? [-0.45, -0.35, 0.82];
     const phong = options.phong ?? {};
     const standard = options.standard ?? {};
     const emissive = standard.emissive ?? [0, 0, 0];
@@ -1374,9 +1459,6 @@ export class DatovizWasmVisualHandle {
       base[1] ?? 1,
       base[2] ?? 1,
       base[3] ?? 1,
-      light[0] ?? -0.45,
-      light[1] ?? -0.35,
-      light[2] ?? 0.82,
       phong.ambient ?? 0.24,
       phong.diffuse ?? 0.82,
       phong.specular ?? 0.24,
